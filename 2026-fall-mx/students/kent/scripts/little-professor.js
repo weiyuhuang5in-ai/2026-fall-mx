@@ -1,3 +1,11 @@
+let nunber1, number2, answer;
+let question= 1;
+let attempt = 1;
+const TATAL_QUESTIONS = 10;
+const TOTAL_ATTEMPTS =3;
+let Math = "add";
+let difficuity = "easy";
+
 let i;
 const audioElements = document.querySelectorAll("audio");
 
@@ -93,7 +101,6 @@ function show(element) {
 //
 // EVENT LISTENERS
 //
-
 function playRandomClick() {
     if (clickSounds.length === 0) {
         return;
@@ -102,6 +109,21 @@ function playRandomClick() {
     const randomNumber = Math.floor(clickSounds.length * Math.random());
     const item = clickSounds[randomNumber];
     item.play();
+}
+
+function startGame() {
+    enableCalcButtons();
+
+    hide(sidebar["start-form"]);
+    show(sidebar["next-form"]);
+
+    sidebar.score.textContent = 0;
+    sidebar.question.textContent = 1;
+
+    show(display.number1);
+    show(display.add);
+    show(display.number2);
+    show(display.equal);
 }
 
 //
@@ -118,6 +140,28 @@ function setup() {
 
     hideAllDisplayElements();
     disableCalcButtons();
+
+    
+hide(sidebar.win);
+
+hide(sidebar.nextForm);
+}
+
+function setup() {
+    i = 0;
+    while (i < allButtons.length) {
+        let button = allButtons[i];
+        button.addEventListener("click", playRandomClick);
+        i++;
+    }
+
+    sidebar["start-button"].addEventListener("click", startGame);
+
+    hideAllDisplayElements();
+    disableCalcButtons();
+
+    hide(sidebar.win);
+    hide(sidebar["next-form"]);
 }
 
 setup();
