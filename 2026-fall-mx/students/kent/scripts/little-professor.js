@@ -1,10 +1,10 @@
-let nunber1, number2, answer;
-let question= 1;
+let number1, number2, answer, score;
+let question = 1;
 let attempt = 1;
-const TATAL_QUESTIONS = 10;
-const TOTAL_ATTEMPTS =3;
-let Math = "add";
-let difficuity = "easy";
+const TOTAL_QUESTIONS = 10;
+const TOTAL_ATTEMPTS = 3;
+let math = "add";
+let difficulty = "easy";
 
 let i;
 const audioElements = document.querySelectorAll("audio");
@@ -15,8 +15,8 @@ const audio = {
 };
 
 const clickSounds = [];
-
 i = 0;
+
 while (i < audioElements.length) {
     const audioElement = audioElements[i];
     const id = audioElement.id;
@@ -33,26 +33,26 @@ while (i < audioElements.length) {
 
 const allButtons = document.querySelectorAll("button");
 
+// find little professor button
 const calcButtons = document.querySelectorAll(".buttons button");
 
+// Find all elements of the display.
 const displayElements = document.querySelectorAll(".display span");
 const display = makeObjectUsingList(displayElements);
 
 console.log("display", display);
 
-const sidebarElement = document.querySelectorAll(".sidebar-element");
-const sidebar = makeObjectUsingList(sidebarElement);
-
+const sidebarElements = document.querySelectorAll(".sidebar-element");
+const sidebar = makeObjectUsingList(sidebarElements);
 console.log("sidebar", sidebar);
 
 //
-// HELPER FUNCTIONS
+// helper functions
 //
 
 function makeObjectUsingList(list) {
     const container = {};
-    let i = 0;
-
+    i = 0;
     while (i < list.length) {
         const item = list[i];
         container[item.id] = item;
@@ -77,15 +77,6 @@ function disableCalcButtons() {
     }
 }
 
-// Enable calculator buttons
-function enableCalcButtons() {
-    i = 0;
-    while (i < calcButtons.length) {
-        calcButtons[i].disabled = false;
-        i++;
-    }
-}
-
 function randomInteger(low, high) {
     return Math.floor(low + Math.random() * (high - low + 1));
 }
@@ -99,52 +90,64 @@ function show(element) {
 }
 
 //
-// EVENT LISTENERS
+// Event listeners
 //
-function playRandomClick() {
-    if (clickSounds.length === 0) {
-        return;
-    }
 
+function playRandomClick() {
     const randomNumber = Math.floor(clickSounds.length * Math.random());
     const item = clickSounds[randomNumber];
     item.play();
 }
 
-function startGame() {
-    enableCalcButtons();
+//
+// game mechanics
+//
 
+function startGame() {
     hide(sidebar["start-form"]);
     show(sidebar["next-form"]);
 
-    sidebar.score.textContent = 0;
-    sidebar.question.textContent = 1;
+    score = 0;
+    sidebar.score.textContent = score;
+    question = 1;
+    hide(sidebar.win);
+    nextQuestion();
+}
+
+function nextQuestion() {
+    attempt = 1;
+    sidebar.question.textContent = question;
+    display.guess.textContent = "";
+hideAllDisplayElements();
+    // Use the difficulty to determine random number ranges.
+    let low = 0;
+    let high = 10;
+
+    if (difficulty === "medium") {
+        low = 10;
+        high = 50;
+    }
+
+    if (difficulty === "hard") {
+        low = 20;
+        high = 100;
+    }
+
+    if (math === "add") {
+        number1 = randomInteger(low, high);
+        number2 = randomInteger(low, high);
+        answer = number1 + number2;
+    }
+
+    display.number1.textContent = number1;
+    display.number2.textContent = number2;
+    display.answer.textContent = answer;
 
     show(display.number1);
-    show(display.add);
+    show(display.[math]);
     show(display.number2);
     show(display.equal);
-}
-
-//
-// GAME MECHANICS
-//
-
-function setup() {
-    i = 0;
-    while (i < allButtons.length) {
-        let button = allButtons[i];
-        button.addEventListener("click", playRandomClick);
-        i++;
-    }
-
-    hideAllDisplayElements();
-    disableCalcButtons();
-
-    
-hide(sidebar.win);
-
-hide(sidebar.nextForm);
+    show(display.guess);
 }
 
 function setup() {
@@ -152,15 +155,18 @@ function setup() {
     while (i < allButtons.length) {
         let button = allButtons[i];
         button.addEventListener("click", playRandomClick);
+
+        if (button.id === "start-button") {
+            button.addEventListener("click", startGame);
+        }
         i++;
     }
-
-    sidebar["start-button"].addEventListener("click", startGame);
 
     hideAllDisplayElements();
     disableCalcButtons();
 
     hide(sidebar.win);
+    // sidebarELEMENTS[1].ClassList.add("hide");
     hide(sidebar["next-form"]);
 }
 
